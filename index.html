@@ -1970,9 +1970,10 @@ function setIncident(){
   const name=document.getElementById('incident-name').value.trim();
   if(!name){ showNotif('⚠️ Informe o nome do incidente'); return; }
   const area=document.getElementById('incident-area').value.trim();
-  state.incident={name,area};
-  document.getElementById('header-incident').textContent=name+(area?' · '+area:'');
-  showNotif('✅ Incidente ativado: '+name);
+  const inc={name,area};
+  fbRef('incident').set(inc)
+    .then(()=>showNotif('✅ Incidente ativado: '+name))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
 }
 
 // ══════ PRIORITY HELPERS ══════
@@ -2125,16 +2126,12 @@ function saveAction(prefill){
     info:document.getElementById('a-info').value.trim(),
   };
   if(!d.what){showNotif('⚠️ Informe a descrição da ação');return;}
-  if(editingId){
-    const idx = state.actions.findIndex(a=>a.id===editingId);
-    if(idx>-1){ d.id=editingId; state.actions[idx]=d; }
-    showNotif('✅ Ação atualizada!');
-  } else {
-    d.id = prefill ? (d.id || Date.now()) : Date.now();
-    state.actions.push(d);
-    showNotif('✅ Ação salva!');
-  }
-  renderActions(); updateBadges(); updateStats();
+  const fbKey = editingId ? String(editingId) : fbRef('actions').push().key;
+  d.id = fbKey;
+  fbRef('actions/'+fbKey).set(d)
+    .then(()=>showNotif(editingId?'✅ Ação atualizada!':'✅ Ação salva!'))
+    .catch(e=>showNotif('❌ Erro ao salvar: '+e.message));
+  // state e render são atualizados pelo listener onValue
   if(!prefill){
     closeModal('modal-action');
     document.getElementById('a-editing-id').value='';
@@ -2246,9 +2243,9 @@ function renderActions(){
     :maxList.map(a=>`<div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:flex-start;"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:5px;flex-shrink:0;"></div><div><div style="font-weight:700;font-size:13.5px;">${a.what}</div>${a.where?`<div style="font-size:12px;color:var(--text-3);margin-top:1px;">📍 ${a.where}</div>`:''}</div></div>`).join('');
 }
 function removeAction(id){
-  state.actions=state.actions.filter(a=>a.id!==id);
-  renderActions(); updateBadges(); updateStats();
-  showNotif('🗑 Ação removida');
+  fbRef('actions/'+id).remove()
+    .then(()=>showNotif('🗑 Ação removida'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
 }
 
 // ══════ HUMANS ══════
@@ -2265,16 +2262,11 @@ function saveHuman(){
     resource:document.getElementById('h-resource').value.trim(),
     org:document.getElementById('h-org').value.trim()
   };
-  if(editingId){
-    const idx=state.humans.findIndex(h=>h.id===editingId);
-    if(idx>-1){ data.id=editingId; state.humans[idx]=data; }
-    showNotif('✅ Recurso humano atualizado!');
-  } else {
-    data.id=Date.now();
-    state.humans.push(data);
-    showNotif('✅ Recurso humano cadastrado!');
-  }
-  renderHumans(); updateBadges(); updateStats();
+  const fbKeyH = editingId ? String(editingId) : fbRef('humans').push().key;
+  data.id = fbKeyH;
+  fbRef('humans/'+fbKeyH).set(data)
+    .then(()=>showNotif(editingId?'✅ Recurso humano atualizado!':'✅ Recurso humano cadastrado!'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
   closeModal('modal-human');
   document.getElementById('h-editing-id').value='';
   document.getElementById('modal-human-title').textContent='👤 Recurso Humano';
@@ -2323,9 +2315,9 @@ function renderHumans(){
     </div>`).join('');
 }
 function removeHuman(id){
-  state.humans=state.humans.filter(h=>h.id!==id);
-  renderHumans(); updateBadges(); updateStats();
-  showNotif('🗑 Recurso humano removido');
+  fbRef('humans/'+id).remove()
+    .then(()=>showNotif('🗑 Recurso humano removido'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
 }
 
 // ══════ TRANSPORT ══════
@@ -2386,16 +2378,11 @@ function saveTransport(){
     loc:document.getElementById('t-loc').value.trim(),
     crew:document.getElementById('t-crew').value.trim()
   };
-  if(editingId){
-    const idx=state.transports.findIndex(t=>t.id===editingId);
-    if(idx>-1){ data.id=editingId; state.transports[idx]=data; }
-    showNotif('✅ Transporte atualizado!');
-  } else {
-    data.id=Date.now();
-    state.transports.push(data);
-    showNotif('✅ Transporte cadastrado!');
-  }
-  renderTransports(); updateBadges(); updateStats();
+  const fbKeyT = editingId ? String(editingId) : fbRef('transports').push().key;
+  data.id = fbKeyT;
+  fbRef('transports/'+fbKeyT).set(data)
+    .then(()=>showNotif(editingId?'✅ Transporte atualizado!':'✅ Transporte cadastrado!'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
   closeModal('modal-transport');
   document.getElementById('t-editing-id').value='';
   document.getElementById('modal-transport-title').textContent='🚗 Recurso de Transporte';
@@ -2441,9 +2428,9 @@ function renderTransports(){
   });
 }
 function removeTransport(id){
-  state.transports=state.transports.filter(t=>t.id!==id);
-  renderTransports(); updateBadges(); updateStats();
-  showNotif('🗑 Transporte removido');
+  fbRef('transports/'+id).remove()
+    .then(()=>showNotif('🗑 Transporte removido'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
 }
 
 // ══════ EQUIPMENT ══════
@@ -2460,16 +2447,11 @@ function saveEquip(){
     loc:document.getElementById('e-loc').value.trim(),
     crew:document.getElementById('e-crew').value.trim()
   };
-  if(editingId){
-    const idx=state.equips.findIndex(e=>e.id===editingId);
-    if(idx>-1){ data.id=editingId; state.equips[idx]=data; }
-    showNotif('✅ Estabelecimento atualizado!');
-  } else {
-    data.id=Date.now();
-    state.equips.push(data);
-    showNotif('✅ Estabelecimento cadastrado!');
-  }
-  renderEquips(); updateBadges(); updateStats();
+  const fbKeyE = editingId ? String(editingId) : fbRef('equips').push().key;
+  data.id = fbKeyE;
+  fbRef('equips/'+fbKeyE).set(data)
+    .then(()=>showNotif(editingId?'✅ Estabelecimento atualizado!':'✅ Estabelecimento cadastrado!'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
   closeModal('modal-equip');
   document.getElementById('e-editing-id').value='';
   document.getElementById('modal-equip-title').textContent='🏠 Estabelecimento / Abrigo';
@@ -2523,9 +2505,9 @@ function renderEquips(){
   }).join('');
 }
 function removeEquip(id){
-  state.equips=state.equips.filter(e=>e.id!==id);
-  renderEquips(); updateBadges(); updateStats();
-  showNotif('🗑 Estabelecimento removido');
+  fbRef('equips/'+id).remove()
+    .then(()=>showNotif('🗑 Estabelecimento removido'))
+    .catch(e=>showNotif('❌ Erro: '+e.message));
 }
 
 // ══════ BADGES & STATS ══════
@@ -3010,24 +2992,198 @@ function initCatalogs(){
 // ══════ INIT ══════
 buildGutUI(gutAnimalRescue,'r','gutR');
 buildGutUI(gutLogisticaAbrigos,'g','gutG');
-renderActions(); renderHumans(); renderTransports(); renderEquips();
-updateBadges(); updateStats();
 initCatalogs();
 applyMobileLayout();
+// Firebase listeners iniciam após SDK carregar (ver initFirebase abaixo)
 
-// Demo data
-setTimeout(()=>{
-  state.actions.push({id:1,what:'Resgatar cães presos em telhado inundado',where:'Rua das Flores, 120 — Petrópolis',priority:'max',via:'aquático',when:new Date().toISOString(),who:'Equipe CBMERJ + Vet. Dra. Silva',how:'Bote inflável',why:'Animais em risco iminente de afogamento, tutor evacuado',comments:'3 cães SRD, todos adultos, dóceis',info:''});
-  state.actions.push({id:2,what:'Triagem veterinária — lote de animais recém-chegados',where:'PTV Municipal Centro',priority:'very-high',via:'terrestre',who:'Médica veterinária Dra. Lima',how:'Veículo 4x4',why:'15 animais sem triagem, risco de contágio entre grupo',comments:'Suspeita de esporotricose em 2 gatos',info:''});
-  state.actions.push({id:3,what:'Resgate de equídeo preso em área alagada',where:'Sítio km 42 — Estrada Velha',priority:'very-high',via:'terrestre',who:'Manejador de grandes animais + equipe 4x4',how:'Caminhão Boiadeiro',why:'Égua prenhe impossibilitada de se locomover há 6h',comments:'',info:''});
-  state.transports.push({id:10,via:'terrestre',type:'Caminhão Boiadeiro',qty:'2',org:'Secretaria de Agricultura',avail:'05/06/2025 → 20/06/2025 (15 dias)',loc:'Defesa Civil Municipal',crew:'Com motoristas habilitados'});
-  state.transports.push({id:11,via:'aquático',type:'Bote inflável',qty:'4',org:'CBMERJ',avail:'',loc:'Base de Apoio Centro',crew:'Com pilotos habilitados'});
-  state.transports.push({id:12,via:'terrestre',type:'Ambulância Veterinária',qty:'1',org:'SEDEC-RJ',avail:'05/06/2025 → 12/06/2025 (7 dias)',loc:'Petrópolis — Base Centro',crew:'Com médica veterinária'});
-  state.humans.push({id:20,specialty:'Médico(a) veterinário(a) — clínico geral',name:'Dra. Ana Lima',age:'34',avail:'05/06/2025 → 12/06/2025 (7 dias)',contact:'(24) 99900-1234',resource:'Kit de contenção química',org:'SEDEC-RJ'});
-  state.equips.push({id:30,desc:'PTV Municipal — Petrópolis Centro',details:'Posto de Triagem Veterinária (PTV)',qty:'60',org:'38',loc:'Sim — isolamento completo',avail:'01/06/2025 → 30/06/2025 (29 dias)',crew:'Resp: Dr. Carlos (24) 99888-5555'});
+// Demo data removido — dados carregados do Firebase em tempo real
+
+// ══════════════════════════════════════════════════
+// FIREBASE REALTIME DATABASE — PLANCON-ANIMAIS
+// ══════════════════════════════════════════════════
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBzKSDFKqaHei90bDR9haUxaobp49zP0PU",
+  authDomain: "matriz-icr-if.firebaseapp.com",
+  databaseURL: "https://matriz-icr-if-default-rtdb.firebaseio.com",
+  projectId: "matriz-icr-if",
+  storageBucket: "matriz-icr-if.firebasestorage.app",
+  messagingSenderId: "254551913455",
+  appId: "1:254551913455:web:4ebce86f2a94dcfe84fc1a"
+};
+
+let _db = null;
+
+// Helper: retorna referência ao caminho no RTDB
+function fbRef(path){
+  const { ref } = window._fbFunctions;
+  return ref(_db, 'plancon-animais/' + path);
+}
+
+// Indicador de status de conexão no header
+function setConnectionStatus(online){
+  let badge = document.getElementById('fb-status-badge');
+  if(!badge){
+    badge = document.createElement('div');
+    badge.id = 'fb-status-badge';
+    badge.style.cssText = 'display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:20px;padding:4px 11px;border:1px solid;letter-spacing:0.3px;transition:all 0.3s;';
+    document.querySelector('.header-right').prepend(badge);
+  }
+  if(online){
+    badge.style.background = 'var(--green-light)';
+    badge.style.color = 'var(--green)';
+    badge.style.borderColor = '#86efac';
+    badge.innerHTML = '<div style="width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 2s ease-in-out infinite;"></div> Firebase · Online';
+  } else {
+    badge.style.background = 'var(--red-light)';
+    badge.style.color = 'var(--red)';
+    badge.style.borderColor = '#fca5a5';
+    badge.innerHTML = '<div style="width:7px;height:7px;background:var(--red);border-radius:50%;"></div> Offline';
+  }
+}
+
+function initFirebase(){
+  const { initializeApp } = window._fbApp;
+  const { getDatabase, ref, set, remove, onValue, push, connectDatabaseEmulator } = window._fbFunctions;
+
+  const app = initializeApp(FIREBASE_CONFIG);
+  _db = getDatabase(app);
+
+  // Status de conexão
+  onValue(ref(_db, '.info/connected'), snap => {
+    setConnectionStatus(snap.val() === true);
+  });
+
+  // ── Listener: incident ────────────────────────────────
+  onValue(ref(_db, 'plancon-animais/incident'), snap => {
+    const val = snap.val() || {};
+    state.incident = val;
+    const txt = val.name ? (val.name + (val.area ? ' · ' + val.area : '')) : '— Nenhum incidente ativo —';
+    document.getElementById('header-incident').textContent = txt;
+    if(val.name){
+      document.getElementById('incident-name').value = val.name;
+      document.getElementById('incident-area').value = val.area || '';
+    }
+  });
+
+  // ── Listener: actions ─────────────────────────────────
+  onValue(ref(_db, 'plancon-animais/actions'), snap => {
+    const val = snap.val() || {};
+    state.actions = Object.values(val);
+    renderActions(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: humans ──────────────────────────────────
+  onValue(ref(_db, 'plancon-animais/humans'), snap => {
+    const val = snap.val() || {};
+    state.humans = Object.values(val);
+    renderHumans(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: transports ──────────────────────────────
+  onValue(ref(_db, 'plancon-animais/transports'), snap => {
+    const val = snap.val() || {};
+    state.transports = Object.values(val);
+    renderTransports(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: equips ──────────────────────────────────
+  onValue(ref(_db, 'plancon-animais/equips'), snap => {
+    const val = snap.val() || {};
+    state.equips = Object.values(val);
+    renderEquips(); updateBadges(); updateStats();
+  });
+}
+
+// Carregar Firebase SDK (módulos compat via CDN)
+(function loadFirebaseSDK(){
+  // Usamos compat SDK para simplicidade (sem bundler)
+  const scripts = [
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js',
+  ];
+  let loaded = 0;
+  scripts.forEach(src => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => {
+      loaded++;
+      if(loaded === scripts.length) bootstrapFirebase();
+    };
+    document.head.appendChild(s);
+  });
+})();
+
+function bootstrapFirebase(){
+  // Compat SDK expõe firebase globalmente
+  const app = firebase.initializeApp(FIREBASE_CONFIG);
+  _db = firebase.database();
+
+  // Montar _fbFunctions como wrapper compat→modular-style para fbRef()
+  // Aqui usamos diretamente firebase.database().ref() então redefinimos fbRef:
+  // (substituir a versão modular pela compat)
+  window._fbReady = true;
+
+  // Status de conexão
+  _db.ref('.info/connected').on('value', snap => {
+    setConnectionStatus(snap.val() === true);
+  });
+
+  // ── Listener: incident ────────────────────────────────
+  _db.ref('plancon-animais/incident').on('value', snap => {
+    const val = snap.val() || {};
+    state.incident = val;
+    const txt = val.name ? (val.name + (val.area ? ' · ' + val.area : '')) : '— Nenhum incidente ativo —';
+    document.getElementById('header-incident').textContent = txt;
+    if(val.name){
+      document.getElementById('incident-name').value = val.name;
+      document.getElementById('incident-area').value = val.area || '';
+    }
+  });
+
+  // ── Listener: actions ─────────────────────────────────
+  _db.ref('plancon-animais/actions').on('value', snap => {
+    const val = snap.val() || {};
+    state.actions = Object.values(val);
+    renderActions(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: humans ──────────────────────────────────
+  _db.ref('plancon-animais/humans').on('value', snap => {
+    const val = snap.val() || {};
+    state.humans = Object.values(val);
+    renderHumans(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: transports ──────────────────────────────
+  _db.ref('plancon-animais/transports').on('value', snap => {
+    const val = snap.val() || {};
+    state.transports = Object.values(val);
+    renderTransports(); updateBadges(); updateStats();
+  });
+
+  // ── Listener: equips ──────────────────────────────────
+  _db.ref('plancon-animais/equips').on('value', snap => {
+    const val = snap.val() || {};
+    state.equips = Object.values(val);
+    renderEquips(); updateBadges(); updateStats();
+  });
+
+  // Renderização inicial (antes dos dados chegarem do Firebase)
   renderActions(); renderHumans(); renderTransports(); renderEquips();
   updateBadges(); updateStats();
-},100);
+}
+
+// ── Substituir fbRef para usar compat SDK ─────────────────────────────────────
+function fbRef(path){
+  return _db.ref('plancon-animais/' + path);
+}
+
+// ── Adaptar save/remove para compat SDK ──────────────────────────────────────
+// As funções saveAction, saveHuman etc. usam fbRef().set() e fbRef().remove()
+// O compat SDK expõe .set() e .remove() diretamente na referência — compatível ✓
+// O push().key também funciona: fbRef('actions').push().key ✓
+
 </script>
 </body>
 </html>
