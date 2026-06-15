@@ -765,215 +765,267 @@ select option { background: white; }
   .transport-grid { grid-template-columns: 1fr; }
 }
 
-/* Smartphone: ≤ 600px */
+/* ══════════════════════════════
+   SMARTPHONE — ≤ 600px
+   Arquitetura: header fixo + bottom nav + main scrollável
+   ══════════════════════════════ */
 @media (max-width: 600px) {
 
-  /* Header compacto */
+  /* ── Header: logo + título somente ── */
   header {
-    padding: 0 14px;
-    height: 54px;
+    padding: 0 12px;
+    height: 52px;
   }
-  .logo-icon { width: 32px; height: 32px; font-size: 15px; }
-  .logo-name { font-size: 17px; }
-  .logo-sub  { font-size: 9px; }
-  /* Esconder subtítulo longo no header */
-  header .logo > div > div:first-child > div:last-child { display: none; }
-  /* Esconder incidente e badge no header — aparecem no hero */
-  .header-incident { display: none; }
-  .live-badge { padding: 4px 8px; font-size: 10px; }
-  .live-badge span:last-child { display: none; } /* esconder texto "Operacional" */
+  .logo-icon { display: none; }          /* esconde ícone extra se houver */
+  header img { height: 36px !important; } /* logo SEDEC menor */
+  .logo-name { font-size: 15px; }
+  .logo-sub, .logo-tagline { display: none; }
+  .header-incident { display: none; }    /* incidente aparece no hero */
+  .live-badge { display: none; }         /* esconde badge operacional */
+  .nav-toggle { display: flex; }         /* hamburguer visível */
+  #fb-status-badge { font-size: 10px !important; padding: 3px 8px !important; }
 
-  /* Layout: nav vira bottom-bar */
+  /* ── Layout principal ── */
   .app-layout { flex-direction: column; }
 
+  /* Sidebar vira drawer lateral */
   nav {
     position: fixed;
-    top: 54px;
-    left: -100%;
-    width: 260px;
-    height: calc(100vh - 54px);
-    z-index: 150;
-    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: var(--shadow-lg);
+    top: 52px;
+    left: -280px;
+    width: 272px;
+    height: calc(100vh - 52px);
+    z-index: 200;
+    transition: left 0.25s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.18);
     overflow-y: auto;
+    overflow-x: hidden;
   }
   nav.open { left: 0; }
 
-  /* Overlay escuro ao abrir nav */
+  /* Overlay escuro */
   .nav-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(15,23,42,0.45);
-    z-index: 140;
+    background: rgba(15,23,42,0.5);
+    z-index: 190;
     backdrop-filter: blur(2px);
   }
   .nav-overlay.open { display: block; }
 
-  /* Botão hamburguer */
-  .nav-toggle {
+  /* ── Main: padding para não sobrepor bottom-nav ── */
+  main {
+    padding: 12px 12px 80px; /* 80px = altura bottom-nav */
+    min-height: calc(100vh - 52px);
+    overflow-x: hidden;
+  }
+
+  /* ── Bottom nav: 5 ícones de acesso rápido ── */
+  .bottom-nav {
+    display: flex !important;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 62px;
+    background: var(--surface);
+    border-top: 1.5px solid var(--border);
+    z-index: 180;
+    box-shadow: 0 -2px 16px rgba(0,0,0,0.10);
+  }
+  .bottom-nav-btn {
+    flex: 1;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 36px; height: 36px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    gap: 2px;
+    background: none;
+    border: none;
     cursor: pointer;
-    font-size: 18px;
-    flex-shrink: 0;
+    padding: 6px 2px 4px;
+    font-family: var(--font-body);
+    color: var(--text-3);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    transition: color 0.15s;
+    position: relative;
+  }
+  .bottom-nav-btn.active {
+    color: #16a34a;
+  }
+  .bottom-nav-btn.active::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 20%; right: 20%;
+    height: 2.5px;
+    background: #16a34a;
+    border-radius: 0 0 3px 3px;
+  }
+  .bottom-nav-icon {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .bottom-nav-badge {
+    position: absolute;
+    top: 4px; right: 14px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    min-width: 16px; height: 16px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 3px;
+    border: 1.5px solid var(--surface);
   }
 
-  main {
-    padding: 14px;
-    min-height: calc(100vh - 54px);
+  /* ── Hero ── */
+  .home-hero { padding: 18px 14px; border-radius: 10px; }
+  .hero-title { font-size: 17px; line-height: 1.3; }
+  .hero-sub   { font-size: 11.5px; margin-bottom: 14px; }
+
+  /* ── Quick-access grid no home (mobile) ── */
+  .mobile-quickaccess {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .mobile-quickaccess-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px 8px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+    font-family: var(--font-body);
+    text-align: center;
+    line-height: 1.3;
+    transition: box-shadow 0.12s, border-color 0.12s;
+  }
+  .mobile-quickaccess-btn:active {
+    background: var(--surface3);
+  }
+  .mobile-quickaccess-btn .qa-icon { font-size: 26px; }
+  .mobile-quickaccess-btn.qa-primary {
+    border-color: #16a34a;
+    color: #166534;
+    background: #f0fdf4;
+  }
+  .mobile-quickaccess-btn.qa-urgent {
+    border-color: var(--red);
+    color: #7f1d1d;
+    background: var(--red-light);
   }
 
-  /* Hero */
-  .home-hero { padding: 20px 18px; border-radius: 10px; }
-  .hero-title { font-size: 20px; }
-  .hero-sub   { font-size: 12px; margin-bottom: 16px; }
-
-  /* Grids colapsam */
+  /* ── Grids ── */
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-4.stats-grid { grid-template-columns: 1fr 1fr; }
   .transport-grid { grid-template-columns: 1fr; }
 
-  /* Page header: título + botão em coluna */
+  /* ── Page header ── */
   .page-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
+    margin-bottom: 16px;
   }
-  .page-title { font-size: 20px; }
+  .page-title { font-size: 19px; }
+  .page-sub   { font-size: 12px; }
 
-  /* Tab row: scroll horizontal */
+  /* Botão de cadastrar ocupa largura total no mobile */
+  .page-header .btn { width: 100%; justify-content: center; }
+
+  /* ── Tab row: scroll horizontal ── */
   .tab-row {
     overflow-x: auto;
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 2px;
+    margin-bottom: 14px;
   }
   .tab-btn { white-space: nowrap; flex-shrink: 0; font-size: 11.5px; padding: 6px 10px; }
 
-  /* Modais: tela cheia */
+  /* ── Modais: bottom sheet ── */
   .modal-overlay { align-items: flex-end; padding: 0; }
   .modal {
     width: 100%;
     max-width: 100%;
-    max-height: 92vh;
-    border-radius: 16px 16px 0 0;
-    padding: 20px 16px;
+    max-height: 94vh;
+    border-radius: 18px 18px 0 0;
+    padding: 8px 16px 24px;
   }
   .modal::before {
     content: '';
     display: block;
-    width: 36px; height: 4px;
+    width: 40px; height: 4px;
     background: var(--border2);
     border-radius: 2px;
-    margin: 0 auto 16px;
+    margin: 8px auto 16px;
   }
-
-  /* Date picker: full width */
-  .date-picker-popup { width: 100%; left: 0; right: 0; }
-  .date-picker-grid { grid-template-columns: 1fr; gap: 10px; }
-
-  /* GUT items: empilhar label + opções */
-  .gut-item {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 12px 12px;
-  }
-  .gut-score { text-align: left; font-size: 18px; }
-  .gut-options-row { gap: 3px; }
-  .gut-opt { padding: 6px 2px; font-size: 9.5px; }
-
-  /* GUT topo: coluna em mobile */
-  .gut-top-row { grid-template-columns: 1fr !important; }
-
-  /* Stats: 2 colunas */
-  .grid-4 { grid-template-columns: 1fr 1fr; }
-  .stat-number { font-size: 32px; }
-
-  /* Action cards: simplificar */
-  .action-header { flex-wrap: wrap; gap: 6px; }
-
-  /* Resource cards: stack */
-  .resource-card { grid-template-columns: 1fr; }
-  .resource-card > div:last-child { display: flex; gap: 6px; }
-
-  /* Transport col headers */
-  .transport-col-header { font-size: 12px; }
-
-  /* Resource selector dropdown */
-  .rs-dropdown { position: fixed; left: 0; right: 0; bottom: 0; top: auto;
-    border-radius: 16px 16px 0 0; max-height: 70vh; border: none;
-    box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
-  }
-  .rs-list { max-height: 50vh; }
-
-  /* Via cards no hero */
-  .via-card { padding: 10px 12px; }
-
-  /* Botões: toque mais fácil */
-  .btn { padding: 10px 16px; font-size: 13px; }
-  .btn-sm { padding: 7px 12px; font-size: 11.5px; }
-
-  /* Hero: incidente em coluna */
-  .hero-row-incident {
-    grid-template-columns: 1fr;
-  }
-  .btn-hero { width: 100%; justify-content: center; }
-  .hero-title { font-size: 18px; }
-
-  /* Modal de ação: grid-2 interno */
   .modal .grid-2 { grid-template-columns: 1fr; }
 
-  /* Linha de acesso no hero */
-  .home-hero > .form-group > div { flex-wrap: wrap; }
-
-  /* Banco de dados: input + botão em coluna */
-  #screen-database .card > div:nth-child(3) { flex-direction: column; }
-  #screen-database .card > div:nth-child(3) input { width: 100%; }
-
-  /* GUT topo: forçar coluna única (sobrescreve inline style) */
-  [class*="gut-top"] {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* Matriz de risco: scroll horizontal */
-  .matrix-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-  /* Ocultar coluna 'Por quê/justificativa' em tabelas pequenas */
-  .action-tags { flex-direction: column; }
-
-  /* Date picker: posição relativa no mobile para não escapar da tela */
+  /* ── Date picker ── */
   .date-picker-popup {
-    position: fixed;
+    position: fixed !important;
     left: 0 !important; right: 0 !important;
     bottom: 0; top: auto !important;
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.18);
     width: 100% !important;
     max-height: 80vh;
     overflow-y: auto;
   }
+  .date-picker-grid { grid-template-columns: 1fr; gap: 10px; }
 
-  /* Grids internos do home */
+  /* ── GUT ── */
+  .gut-item { grid-template-columns: 1fr; gap: 8px; padding: 12px; }
+  .gut-score { text-align: left; font-size: 18px; }
+  .gut-options-row { gap: 3px; }
+  .gut-opt { padding: 7px 2px; font-size: 9.5px; }
+  .gut-top-row { grid-template-columns: 1fr !important; }
+  [class*="gut-top"] { grid-template-columns: 1fr !important; }
+
+  /* ── Stats ── */
+  .stat-number { font-size: 30px; }
+  .stat-label  { font-size: 10px; }
+
+  /* ── Action / Resource cards ── */
+  .action-header { flex-wrap: wrap; gap: 6px; }
+  .resource-card { grid-template-columns: 1fr; }
+  .resource-card > div:last-child { display: flex; gap: 6px; flex-direction: row; flex-wrap: wrap; }
+
+  /* ── Transport ── */
+  .transport-col-header { font-size: 12px; flex-wrap: wrap; gap: 6px; }
+
+  /* ── Resource selector ── */
+  .rs-dropdown {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    border-radius: 18px 18px 0 0; max-height: 70vh; border: none;
+    box-shadow: 0 -4px 30px rgba(0,0,0,0.15);
+  }
+  .rs-list { max-height: 50vh; }
+
+  /* ── Misc ── */
+  .via-card { padding: 10px 12px; }
+  .btn { padding: 10px 16px; font-size: 13px; }
+  .btn-sm { padding: 7px 12px; font-size: 11.5px; }
+  .hero-row-incident { grid-template-columns: 1fr; }
+  .btn-hero { width: 100%; justify-content: center; }
   .home-how-grid { flex-direction: column; }
-
-  /* Stat card: texto menor */
-  .stat-label { font-size: 10px; }
-
-  /* Resource card botões: linha */
-  .resource-card > div:last-child { flex-direction: row; flex-wrap: wrap; }
-
-  /* Transport col: botão cadastrar cabe na linha */
-  .transport-col-header { flex-wrap: wrap; gap: 6px; }
-
-  /* Modal map: altura menor */
+  .action-tags { flex-direction: column; }
+  .matrix-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #screen-database .card > div:nth-child(3) { flex-direction: column; }
+  #screen-database .card > div:nth-child(3) input { width: 100%; }
   #map-container { height: 260px !important; }
-
-  /* Scroll suave em toda a página */
   html { scroll-behavior: smooth; }
   main { overflow-x: hidden; }
 }
@@ -1022,12 +1074,16 @@ select option { background: white; }
   color: var(--text-4); font-size: 13px;
 }
 
+@keyframes blink {
+  0%,100% { opacity:1; }
+  50%      { opacity:0.35; }
+}
 /* Hamburguer: oculto no desktop */
 .nav-toggle { display: none; }
-@media (max-width: 600px) {
-  .nav-toggle { display: flex; }
-  .logo-tagline { display: none; }
-}
+/* Bottom nav: oculto no desktop */
+.bottom-nav { display: none; }
+/* Quick access: oculto no desktop */
+.mobile-quickaccess { display: none; }
 </style>
 
 <!-- Overlay do nav (mobile) -->
@@ -1111,6 +1167,32 @@ select option { background: white; }
 <!-- MAIN -->
 <main>
 
+<!-- ══ BOTTOM NAV (mobile only) ══ -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="bottom-nav-btn active" id="bnav-home" onclick="showScreen('home');setBottomNav('home')">
+    <span class="bottom-nav-icon">🏠</span>
+    <span>Início</span>
+  </button>
+  <button class="bottom-nav-btn" id="bnav-actions" onclick="showScreen('actions');setBottomNav('actions')">
+    <span class="bottom-nav-icon">🎯</span>
+    <span>Ações</span>
+    <span class="bottom-nav-badge" id="bnav-badge-actions" style="display:none">0</span>
+  </button>
+  <button class="bottom-nav-btn" id="bnav-gut-resgate" onclick="showScreen('gut-resgate');setBottomNav('gut-resgate')">
+    <span class="bottom-nav-icon">🐾</span>
+    <span>GUT</span>
+  </button>
+  <button class="bottom-nav-btn" id="bnav-human" onclick="showScreen('human');setBottomNav('human')">
+    <span class="bottom-nav-icon">👥</span>
+    <span>Equipe</span>
+    <span class="bottom-nav-badge" id="bnav-badge-human" style="display:none">0</span>
+  </button>
+  <button class="bottom-nav-btn" id="bnav-more" onclick="toggleNav()">
+    <span class="bottom-nav-icon">☰</span>
+    <span>Menu</span>
+  </button>
+</div>
+
 <!-- ══════════ HOME ══════════ -->
 <div id="screen-home" class="screen active">
   <div class="home-hero">
@@ -1147,7 +1229,29 @@ select option { background: white; }
     </div>
   </div>
 
-    <div class="grid-4" style="margin-bottom:24px;">
+    <!-- Quick access mobile -->
+  <div class="mobile-quickaccess" id="mobile-quickaccess">
+    <button class="mobile-quickaccess-btn qa-urgent" onclick="showScreen('actions');setBottomNav('actions')">
+      <span class="qa-icon">🎯</span>Ações e Prioridades
+    </button>
+    <button class="mobile-quickaccess-btn qa-primary" onclick="showScreen('gut-resgate');setBottomNav('gut-resgate')">
+      <span class="qa-icon">🐾</span>GUT Resgate Animal
+    </button>
+    <button class="mobile-quickaccess-btn" onclick="showScreen('human');setBottomNav('human')">
+      <span class="qa-icon">👥</span>Equipe / Humanos
+    </button>
+    <button class="mobile-quickaccess-btn" onclick="showScreen('transport');setBottomNav('transport')">
+      <span class="qa-icon">🚗</span>Transporte
+    </button>
+    <button class="mobile-quickaccess-btn" onclick="showScreen('equipment');setBottomNav('equipment')">
+      <span class="qa-icon">🏠</span>Abrigos
+    </button>
+    <button class="mobile-quickaccess-btn" onclick="showScreen('database');setBottomNav('database')">
+      <span class="qa-icon">🗂️</span>Banco de Dados
+    </button>
+  </div>
+
+  <div class="grid-4 stats-grid" style="margin-bottom:24px;">
     <div class="stat-card">
       <div class="stat-number text-red" id="stat-max">0</div>
       <div class="stat-label">Prioridade Máxima</div>
@@ -1845,6 +1949,24 @@ function closeNav(){
 }
 
 // Responsividade dinâmica para grids com inline style
+function setBottomNav(activeId){
+  document.querySelectorAll('.bottom-nav-btn').forEach(b=>b.classList.remove('active'));
+  const btn = document.getElementById('bnav-'+activeId);
+  if(btn) btn.classList.add('active');
+}
+
+// Sync bottom-nav badges with sidebar badges
+function syncBnavBadges(){
+  ['actions','human'].forEach(k=>{
+    const sidebar = document.getElementById('badge-'+k);
+    const bnav    = document.getElementById('bnav-badge-'+k);
+    if(!sidebar||!bnav) return;
+    const n = parseInt(sidebar.textContent)||0;
+    bnav.textContent = n;
+    bnav.style.display = n>0 ? 'flex' : 'none';
+  });
+}
+
 function applyMobileLayout(){
   const isMobile = window.innerWidth <= 600;
   // GUT top rows (têm grid-template-columns inline que CSS não consegue sobrescrever facilmente)
